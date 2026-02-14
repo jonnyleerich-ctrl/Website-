@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Valentine</title>
+
+<style>
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg,#ffe4e6,#fecdd3,#fda4af);
+    overflow: hidden;
+  }
+
+  .float {
+    position: absolute;
+    bottom: -50px;
+    animation: floatUp linear infinite;
+    opacity: 0.9;
+  }
+
+  @keyframes floatUp {
+    from { transform: translateY(0); }
+    to { transform: translateY(-120vh); }
+  }
+
+  .card {
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(12px);
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+    max-width: 420px;
+    width: 100%;
+    text-align: center;
+    z-index: 2;
+  }
+
+  h1,h2 { margin-bottom: 10px; }
+  p { color: #444; line-height: 1.6; }
+
+  input {
+    width: 100%;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid #f9a8d4;
+    margin-top: 10px;
+    outline: none;
+  }
+
+  button {
+    margin-top: 15px;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: bold;
+  }
+
+  .btn-main { background:#ef4444; color:white; }
+  .btn-yes { background:#ec4899; color:white; }
+  .btn-no { background:#d1d5db; }
+
+  .heart-beat {
+    font-size: 50px;
+    animation: beat 1.2s infinite;
+  }
+
+  @keyframes beat {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.25); }
+  }
+
+  .typing {
+    border-right: 3px solid #e11d48;
+    white-space: nowrap;
+    overflow: hidden;
+    display: inline-block;
+  }
+</style>
+</head>
+
+<body>
+
+<div id="floating"></div>
+<div class="card" id="card"></div>
+
+<script>
+let stage = "name";
+let name = "";
+let noClicks = 0;
+
+const noMessages = [
+  "Think again… 🥺",
+  "Are you really sure? 💔",
+  "I really like you…",
+  "Please don’t say no 😢",
+  "You mean a lot to me 💖",
+  "One more chance? 🌹"
+];
+
+const card = document.getElementById("card");
+
+/* ---------- TYPING FUNCTION ---------- */
+function typeText(element, text, speed=70){
+  let i = 0;
+  element.innerHTML = "";
+  const interval = setInterval(() => {
+    element.innerHTML += text.charAt(i);
+    i++;
+    if(i >= text.length) clearInterval(interval);
+  }, speed);
+}
+
+/* ---------- RENDER ---------- */
+function render() {
+
+  if(stage === "name"){
+    card.innerHTML = `
+      <h1>Identification Required</h1>
+      <p>Enter your name to continue</p>
+      <input id="nameInput" placeholder="Enter name"/>
+      <br/>
+      <button class="btn-main" onclick="submitName()">Continue</button>
+    `;
+  }
+
+  if(stage === "question"){
+    card.innerHTML = `
+      <h2>${name}, will you be my Valentine? 💖</h2>
+      ${noClicks>0 ? `<p>${noMessages[noClicks % noMessages.length]}</p>` : ``}
+      <button class="btn-yes" onclick="sayYes()">Yes 💕</button>
+      <button class="btn-no" onclick="sayNo()">No 😢</button>
+    `;
+  }
+
+  if(stage === "yes"){
+    card.innerHTML = `
+      <h2>You Said Yes ❤️</h2>
+
+      <p>
+        ${name}, whenever I close my eyes…<br/>
+        it’s your face I see first. 💫<br/><br/>
+
+        Your smile lights up my darkest days,<br/>
+        and your presence makes everything feel right.<br/><br/>
+
+        A day without you feels incomplete…<br/>
+        like a sky without stars. ✨
+      </p>
+
+      <button class="btn-yes" onclick="finalStage()">One More Thing 💌</button>
+    `;
+  }
+
+  /* -------- FINAL PAGE WITH TYPING -------- */
+  if(stage === "final"){
+    card.innerHTML = `
+      <h2 id="loveText" class="typing"></h2>
+
+      <p>
+        From the moment you walked into my life,<br/>
+        everything started feeling more beautiful. 🌹<br/><br/>
+
+        You’re the first name I mention in my prayers,<br/>
+        and the last thought before I fall asleep.<br/><br/>
+
+        If loving you is a journey…<br/>
+        I never want the destination. 💞<br/><br/>
+
+        This is just the beginning of our story…
+      </p>
+
+      <div class="heart-beat">💖</div>
+    `;
+
+    const textEl = document.getElementById("loveText");
+    typeText(textEl, `I Love You, ${name} ❤️`, 80);
+  }
+}
+
+/* ---------- FUNCTIONS ---------- */
+function submitName(){
+  const input = document.getElementById("nameInput").value.trim();
+  if(input !== ""){
+    name = input;
+    stage = "question";
+    render();
+  }
+}
+
+function sayYes(){
+  stage = "yes";
+  render();
+}
+
+function finalStage(){
+  stage = "final";
+  render();
+}
+
+function sayNo(){
+  noClicks++;
+  render();
+}
+
+/* ---------- FLOATING ITEMS ---------- */
+const floating = document.getElementById("floating");
+
+function createFloat(emoji, size, left, duration){
+  const div = document.createElement("div");
+  div.className = "float";
+  div.innerHTML = emoji;
+  div.style.fontSize = size + "px";
+  div.style.left = left + "%";
+  div.style.animationDuration = duration + "s";
+  floating.appendChild(div);
+}
+
+for(let i=0;i<12;i++){
+  createFloat("❤️",20,5+i*8,6+i*0.3);
+}
+
+for(let i=0;i<6;i++){
+  createFloat("🧸",30,10+i*15,8+i*0.5);
+}
+
+for(let i=0;i<8;i++){
+  createFloat("🌹",24,8+i*11,7+i*0.4);
+}
+
+render();
+</script>
+
+</body>
+</html>
